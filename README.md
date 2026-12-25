@@ -14,7 +14,7 @@ to start with Windows. In the morning it prints a little newspaper:
 
 ## Honest status
 
-**Idea and design stage. There is no working program yet.** Everything below is the plan.
+**Early alpha (0.1.0-alpha.1): the first edition works – facts only, no jokes yet.** The newspaper look and the baseline ("what is new for this PC") are still plans. Not yet verified on Windows by the owner.
 
 - One maintainer, one test PC, mostly AI-written code (Claude, Anthropic), tested by a human and not
   independently reviewed.
@@ -36,6 +36,14 @@ to start with Windows. In the morning it prints a little newspaper:
 ## Kort på dansk
 
 Et lille, læs-kun Windows-værktøj: mens du sover, noterer det, hvad din pc laver, og om morgenen får du en
-avis. Det blokerer intet og sender intet nogen steder hen. Endnu kun idé og design.
+avis. Det blokerer intet og sender intet nogen steder hen. Første udgave: kun fakta, ingen jokes endnu.
 
 See [docs/DESIGN.md](docs/DESIGN.md) and [ROADMAP.md](ROADMAP.md).
+
+## Try it (alpha)
+
+```
+cluck watch -until 08:00     # before bed
+cluck paper                  # in the morning
+cluck forget                 # delete everything it stored
+```
