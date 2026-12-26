@@ -8,4 +8,10 @@ Nothing here has a date. One milestone at a time.
 - **M3 – The newspaper:** HTML layout, headline templates (Danish and English), each linked to its facts.
 - **M4 – Property section:** Run keys, Startup folders, services, scheduled tasks.
 - **M5 – Business section:** Windows Update / install events from the Event Log.
+- **M6 – Police report (bad-reputation lists, offline):** check every remote address against IP lists
+  downloaded *beforehand* – never ask a service about each address, because that would tell a third party
+  every address your PC talked to. Candidates: Spamhaus DROP (free, credit required), abuse.ch Feodo Tracker,
+  the AbuseIPDB blacklist download (free account and key). The download is done by CLUCKIFY (it already has
+  list downloads) or a separate opt-in tool; `cluck` itself stays network-free and only reads the files.
+  Wording: "on list X since <date>", never "malware". Shows list age; an old list is said to be old.
 - **Ideas:** CLUCKIFY log section; ETW for real-time; weekly edition; BAWK skins.

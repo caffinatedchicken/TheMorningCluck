@@ -43,3 +43,9 @@ Kept 30 days by default. One command deletes everything.
 ## Later, optional: CLUCKIFY
 Read CLUCKIFY's own local log (read-only) to add "blocked by CLUCKIFY" facts. No dependency: the paper
 works without CLUCKIFY.
+
+## Later: reputation lists (M6)
+Per-address lookups (AbuseIPDB check API and similar) are ruled out: each lookup sends one of your
+contacts to a third party, needs an API key, and the free quota is small compared with a busy session
+(42 distinct addresses in 2 minutes in the first Sandbox test). Instead, whole lists are downloaded and
+matched locally, the same way CLUCKIFY uses blocklists. A hit is a lead, not a verdict.
