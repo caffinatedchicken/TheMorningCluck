@@ -10,7 +10,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/caffinatedchicken/TheMorningCluck/internal/night"
+	"github.com/caffinatedchicken/TheMorningCluck/night"
 )
 
 var (

@@ -1,5 +1,8 @@
 # Development status
 
+## 2026-12-26 – 0.1.0-alpha.4
+- Packages `night`, `collect` and the new `watch` (Run / Latest / Paper) are public for reuse by CLUCKIFY. cmd/cluck uses `watch`. Behaviour unchanged.
+
 ## 2026-12-26 – 0.1.0-alpha.2
 - Owner test in Windows Sandbox (alpha.1, `watch -for 2m` while browsing eb.dk, Reddit, YouTube): watch,
   end time and paper worked; Firefox shown with 27 internet connections. Findings: 63 "new listeners" were

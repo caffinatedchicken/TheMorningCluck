@@ -5,7 +5,7 @@ package collect
 import (
 	"errors"
 
-	"github.com/caffinatedchicken/TheMorningCluck/internal/night"
+	"github.com/caffinatedchicken/TheMorningCluck/night"
 )
 
 // Collector is Windows-only.

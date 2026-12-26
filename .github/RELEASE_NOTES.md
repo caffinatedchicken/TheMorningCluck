@@ -1,4 +1,9 @@
-## The Morning Cluck 0.1.0-alpha.3 – first edition (facts only)
+## The Morning Cluck 0.1.0-alpha.4 – first edition (facts only)
+
+New in alpha.4: the engine moved into reusable packages (`night`, `collect`, `watch`) so CLUCKIFY can show the
+paper on its own page with a start button. Both share `%LOCALAPPDATA%\TheMorningCluck`, so `cluck paper` can print a
+watch started from CLUCKIFY and the other way round. No change to what is watched or printed.
+
 
 **Early alpha, not code-signed** (SmartScreen will warn). Check `cluck.exe` against `cluck.exe.sha256`.
 
