@@ -21,4 +21,11 @@ Nothing here has a date. One milestone at a time.
   the AbuseIPDB blacklist download (free account and key). The download is done by CLUCKIFY (it already has
   list downloads) or a separate opt-in tool; `cluck` itself stays network-free and only reads the files.
   Wording: "on list X since <date>", never "malware". Shows list age; an old list is said to be old.
+- **Who started it (from the first real paper, 2026-12-26):** for programs that start often, record the
+  parent process (and, if readable, the command line). The first paper showed PING.EXE 87 times in 15 minutes;
+  the owner traced it by hand to Filen's `rclone\monitor.v3.drive.bat` – `ping -n 11 127.0.0.1` is the old
+  batch-file trick for "wait 10 seconds", not network traffic. The paper should say "87x PING.EXE, started by
+  cmd.exe running monitor.v3.drive.bat (Filen)" by itself, and group a known sleep-ping to 127.0.0.1 as such.
+- **Name the gateway:** when CLUCKIFY runs, list Cluckify.exe as "CLUCKIFY – carried traffic for proxied and
+  locked programs" so it does not look like the chattiest program itself.
 - **Ideas:** CLUCKIFY log section; ETW for real-time; weekly edition; BAWK skins.
