@@ -9,6 +9,9 @@ Nothing here has a date. One milestone at a time.
   inbound connection from the internet is front-page news. Optional: read the Windows Firewall log of
   dropped inbound attempts (only if the user has turned logging on; needs admin) – "Windows Firewall
   turned away 3 attempts from outside". Calm by design: no live attack map, one paper, news only when new.
+  Idea borrowed from Windows Firewall Control's learning mode (as an idea, not code): show whether a new
+  program is **digitally signed** and by whom (WinVerifyTrust, local check only – revocation lookups off,
+  because they go online). "Unsigned and new" weighs more than "signed by Mozilla and new".
 - **M3 – The newspaper:** HTML layout, headline templates (Danish and English), each linked to its facts.
 - **M4 – Property section:** Run keys, Startup folders, services, scheduled tasks.
 - **M5 – Business section:** Windows Update / install events from the Event Log.
