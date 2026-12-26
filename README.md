@@ -40,6 +40,12 @@ avis. Det blokerer intet og sender intet nogen steder hen. Første udgave: kun f
 
 See [docs/DESIGN.md](docs/DESIGN.md) and [ROADMAP.md](ROADMAP.md).
 
+## Inside CLUCKIFY
+
+Since CLUCKIFY 0.3.1-rc.2 the paper also lives on CLUCKIFY's **Morning paper** page: a start button, a duration and
+the paper on the page. Same engine (`night`, `collect`, `watch`) and the same data folder, so `cluck paper` prints a
+watch started from CLUCKIFY and the other way round.
+
 ## Try it (alpha)
 
 ```
