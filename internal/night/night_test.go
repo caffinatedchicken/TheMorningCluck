@@ -59,6 +59,10 @@ func TestRoundTripAndPaper(t *testing.T) {
 		{T: t0.Add(3 * time.Hour), K: KindStart, PID: 20, Name: "msedge.exe"},
 		{T: t0.Add(4 * time.Hour), K: KindGap, Secs: 1800},
 		{T: t0.Add(5 * time.Hour), K: KindListen, PID: 30, Name: "x.exe", Exe: `C:\x.exe`, Proto: "tcp", Addr: "0.0.0.0:4444"},
+		{T: t0.Add(5 * time.Hour), K: KindListen, PID: 30, Name: "x.exe", Exe: `C:\x.exe`, Proto: "tcp6", Addr: "[::]:4444"},
+		{T: t0.Add(5 * time.Hour), K: KindListen, PID: 10, Name: "firefox.exe", Proto: "udp", Addr: "0.0.0.0:61901"},
+		{T: t0.Add(5 * time.Hour), K: KindListen, PID: 10, Name: "firefox.exe", Proto: "udp", Addr: "0.0.0.0:50534"},
+		{T: t0.Add(5 * time.Hour), K: KindListen, PID: 40, Name: "y.exe", Proto: "udp", Addr: "0.0.0.0:5353"},
 	}
 	for _, r := range recs {
 		if err := encodeTo(&buf, r); err != nil {
@@ -74,13 +78,17 @@ func TestRoundTripAndPaper(t *testing.T) {
 		t.Fatalf("records %d broken %d", len(res.Records), res.Broken)
 	}
 	s := Summarize(res)
+	if len(s.NewListeners) != 3 || len(s.UDPTemp) != 1 {
+		t.Fatalf("listeners %d udptemp %d", len(s.NewListeners), len(s.UDPTemp))
+	}
 	if s.CleanEnd || s.TotalNewConns != 3 || len(s.Conns) != 1 || s.Conns[0].Internet != 2 || s.Conns[0].Self != 1 {
 		t.Fatalf("summary: %+v", s)
 	}
 	p := Render(s)
 	for _, want := range []string{
 		"did not say goodbye", "2 to the internet", "1 to itself", "34.1.2.3:443 x2",
-		"msedge.exe (path hidden", "0.0.0.0:4444", "Not watching", "30 min", "1 line in the night file",
+		"msedge.exe (path hidden by Windows)", "tcp+tcp6", "0.0.0.0:4444, [::]:4444",
+		"UDP ON TEMPORARY PORTS", "2 ports  50534-61901", "0.0.0.0:5353", "without admin rights", "Not watching", "30 min", "1 line in the night file",
 		"Nothing seen is not the same as nothing happened",
 	} {
 		if !strings.Contains(p, want) {

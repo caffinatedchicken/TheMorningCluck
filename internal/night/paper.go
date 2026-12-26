@@ -40,7 +40,20 @@ func Program(r Record) string {
 	case 0, 4:
 		return r.Name
 	}
-	return r.Name + " (path hidden - Windows needs admin to show it)"
+	return r.Name + " (path hidden by Windows)"
+}
+
+// ephemeral reports whether a port is in Windows' temporary (dynamic) range.
+func ephemeral(addr string) bool {
+	ap, err := netip.ParseAddrPort(addr)
+	return err == nil && ap.Port() >= 49152
+}
+
+// UDPTemp sums one program's UDP sockets on temporary ports.
+type UDPTemp struct {
+	Program          string
+	Ports            map[uint16]bool
+	MinPort, MaxPort uint16
 }
 
 // ProgramConns sums the new connections of one program.
@@ -75,7 +88,8 @@ type Summary struct {
 	Errors        int
 	Gaps          []Gap
 	Conns         []ProgramConns
-	NewListeners  []Record
+	NewListeners  []Record // TCP listeners and UDP on fixed ports
+	UDPTemp       []UDPTemp
 	PreListeners  int
 	PreConns      int
 	Running       int
@@ -88,6 +102,7 @@ func Summarize(res ReadResult) Summary {
 	s := Summary{Broken: res.Broken}
 	conns := map[string]*ProgramConns{}
 	starts := map[string]*Started{}
+	udp := map[string]*UDPTemp{}
 	for _, r := range res.Records {
 		if s.Start.IsZero() || r.T.Before(s.Start) {
 			s.Start = r.T
@@ -115,9 +130,25 @@ func Summarize(res ReadResult) Summary {
 			}
 			st.Count++
 		case KindListen:
-			if r.Pre {
+			switch {
+			case r.Pre:
 				s.PreListeners++
-			} else {
+			case strings.HasPrefix(r.Proto, "udp") && ephemeral(r.Addr):
+				p := Program(r)
+				u := udp[p]
+				if u == nil {
+					u = &UDPTemp{Program: p, Ports: map[uint16]bool{}}
+					udp[p] = u
+				}
+				port := netip.MustParseAddrPort(r.Addr).Port()
+				u.Ports[port] = true
+				if u.MinPort == 0 || port < u.MinPort {
+					u.MinPort = port
+				}
+				if port > u.MaxPort {
+					u.MaxPort = port
+				}
+			default:
 				s.NewListeners = append(s.NewListeners, r)
 			}
 		case KindConn:
@@ -166,6 +197,15 @@ func Summarize(res ReadResult) Summary {
 			return s.Starts[i].Count > s.Starts[j].Count
 		}
 		return s.Starts[i].Program < s.Starts[j].Program
+	})
+	for _, u := range udp {
+		s.UDPTemp = append(s.UDPTemp, *u)
+	}
+	sort.Slice(s.UDPTemp, func(i, j int) bool {
+		if len(s.UDPTemp[i].Ports) != len(s.UDPTemp[j].Ports) {
+			return len(s.UDPTemp[i].Ports) > len(s.UDPTemp[j].Ports)
+		}
+		return s.UDPTemp[i].Program < s.UDPTemp[j].Program
 	})
 	sort.Slice(s.NewListeners, func(i, j int) bool { return s.NewListeners[i].T.Before(s.NewListeners[j].T) })
 	return s
@@ -280,11 +320,20 @@ func Render(s Summary) string {
 	if len(s.NewListeners) == 0 {
 		w("None.")
 	}
-	for _, r := range s.NewListeners {
-		w("%s  %-5s %-22s %s", r.T.Local().Format("15:04"), r.Proto, r.Addr, Program(r))
+	for _, l := range mergeListeners(s.NewListeners) {
+		w("%s  %-9s %-28s %s", l.t.Local().Format("15:04"), l.proto, l.addrs, l.program)
 	}
 	if s.PreListeners > 0 {
 		w("(%s were already listening when the watch began.)", plural(s.PreListeners, "socket", "sockets"))
+	}
+
+	if len(s.UDPTemp) > 0 {
+		w("")
+		w("UDP ON TEMPORARY PORTS (usually DNS lookups, QUIC/HTTP3 or discovery - not servers)")
+		w(thin)
+		for _, u := range s.UDPTemp {
+			w("%4d ports  %5d-%-5d  %s", len(u.Ports), u.MinPort, u.MaxPort, u.Program)
+		}
 	}
 
 	w("")
@@ -309,7 +358,9 @@ func Render(s Summary) string {
 	w("- Connections that open and close between two snapshots are missed.")
 	w("- Addresses are numbers only: looking them up would itself be network traffic.")
 	w("- It sees that a program connected, never what it sent or why.")
-	if !s.Admin {
+	if s.Admin {
+		w("- Ran with admin rights. Protected Windows processes hide their path even then.")
+	} else {
 		w("- Ran without admin rights, so some program paths are hidden.")
 	}
 	if s.Broken > 0 {
@@ -327,4 +378,34 @@ func orUnknown(s string) string {
 		return "(unknown)"
 	}
 	return s
+}
+
+type listener struct {
+	t            time.Time
+	proto, addrs string
+	program      string
+}
+
+// mergeListeners shows tcp+tcp6 (or udp+udp6) on the same port of the same program as one line.
+func mergeListeners(rs []Record) []listener {
+	var out []listener
+	idx := map[string]int{}
+	for _, r := range rs {
+		port := ""
+		if ap, err := netip.ParseAddrPort(r.Addr); err == nil {
+			port = fmt.Sprint(ap.Port())
+		}
+		key := Program(r) + "|" + strings.TrimSuffix(r.Proto, "6") + "|" + port
+		if i, ok := idx[key]; ok && port != "" {
+			l := &out[i]
+			if !strings.Contains(l.proto, r.Proto) {
+				l.proto += "+" + r.Proto
+			}
+			l.addrs += ", " + r.Addr
+			continue
+		}
+		idx[key] = len(out)
+		out = append(out, listener{t: r.T, proto: r.Proto, addrs: r.Addr, program: Program(r)})
+	}
+	return out
 }
