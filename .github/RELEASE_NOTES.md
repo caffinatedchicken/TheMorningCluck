@@ -1,8 +1,11 @@
-## The Morning Cluck 0.1.0-alpha.2 – first edition (facts only)
+## The Morning Cluck 0.1.0-alpha.3 – first edition (facts only)
 
 **Early alpha, not code-signed** (SmartScreen will warn). Check `cluck.exe` against `cluck.exe.sha256`.
 
-New in alpha.2, from the first Sandbox test:
+New in alpha.3: the paper is named after when the watch began (Morning / Afternoon / Evening / Night
+edition), and sections say "during the watch" instead of "during the night" – a PC that is off at night is fine.
+
+From alpha.2, from the first Sandbox test:
 - UDP sockets on temporary ports (49152–65535) get their own short section, one line per program
   ("33 ports 50534–65176 firefox.exe"). They are usually DNS lookups, QUIC/HTTP3 or discovery, not servers.
   NEW LISTENING SOCKETS now only shows TCP listeners and UDP on fixed ports.

@@ -19,7 +19,7 @@ in that folder. Run tests 1–5 **without** admin first.
    `python -m http.server`), wait 10 s, Ctrl+C, `paper`. Expected: it under NEW LISTENING SOCKETS.
 8. **Admin:** run 2–3 in an admin terminal. Expected: no "(path hidden …)" for most programs, and the footer
    line about admin rights is gone.
-9. **A real night:** `.\cluck.exe watch -until 08:00` before bed, `paper` in the morning.
+9. **A real session:** right after starting the PC, `.\cluck.exe watch -for 3h`, then `paper`. (The PC is off at night; the first hours after start-up are the chattiest anyway.)
 10. **Forget:** `.\cluck.exe forget`, type something else → "Nothing deleted". Again, type DELETE → "Forgotten".
 
 Also note how much CPU it uses in Task Manager during a watch (expected: close to 0 %).

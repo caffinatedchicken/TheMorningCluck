@@ -102,3 +102,11 @@ func TestEmptyPaper(t *testing.T) {
 		t.Fatal(p)
 	}
 }
+
+func TestEdition(t *testing.T) {
+	for h, want := range map[int]string{0: "Night edition", 6: "Morning edition", 12: "Afternoon edition", 20: "Evening edition", 23: "Night edition"} {
+		if got := Edition(time.Date(2026, 12, 26, h, 0, 0, 0, time.UTC)); got != want {
+			t.Errorf("%d: %s", h, got)
+		}
+	}
+}

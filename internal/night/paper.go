@@ -262,7 +262,7 @@ func Render(s Summary) string {
 	w := func(f string, a ...any) { fmt.Fprintf(&b, f+"\n", a...) }
 
 	w(line)
-	w("THE MORNING CLUCK  -  %s", s.End.Local().Format("Monday 2 January 2006"))
+	w("THE MORNING CLUCK  -  %s  -  %s", Edition(s.Start.Local()), s.End.Local().Format("Monday 2 January 2006"))
 	w("First edition: facts only. The jokes have to be earned first.")
 	w(line)
 	if s.Start.IsZero() {
@@ -284,7 +284,7 @@ func Render(s Summary) string {
 	}
 
 	w("")
-	w("CONNECTIONS THAT OPENED DURING THE NIGHT")
+	w("CONNECTIONS THAT OPENED DURING THE WATCH")
 	w(thin)
 	if len(s.Conns) == 0 {
 		w("None seen.")
@@ -337,7 +337,7 @@ func Render(s Summary) string {
 	}
 
 	w("")
-	w("PROGRAMS THAT STARTED DURING THE NIGHT")
+	w("PROGRAMS THAT STARTED DURING THE WATCH")
 	w(thin)
 	if len(s.Starts) == 0 {
 		w("None.")
@@ -408,4 +408,18 @@ func mergeListeners(rs []Record) []listener {
 		out = append(out, listener{t: r.T, proto: r.Proto, addrs: r.Addr, program: Program(r)})
 	}
 	return out
+}
+
+// Edition names the paper after when the watch began. The name stays "The Morning Cluck":
+// you read it when you are done watching, whatever the clock says.
+func Edition(t time.Time) string {
+	switch h := t.Hour(); {
+	case h >= 5 && h < 11:
+		return "Morning edition"
+	case h >= 11 && h < 17:
+		return "Afternoon edition"
+	case h >= 17 && h < 23:
+		return "Evening edition"
+	}
+	return "Night edition"
 }
